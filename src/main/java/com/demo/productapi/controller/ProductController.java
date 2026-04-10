@@ -62,4 +62,16 @@ public class ProductController {
     public ResponseEntity<List<Product>> searchProducts(@RequestParam String name) {
         return ResponseEntity.ok(productService.searchProducts(name));
     }
+
+    @PatchMapping("/{id}/discount")
+    public ResponseEntity<String> applyDiscount(@PathVariable Long id,
+                                                 @RequestParam double discountPercent) {
+        try {
+            return productService.applyDiscount(id, discountPercent)
+                    .map(newPrice -> ResponseEntity.ok("Discount applied. New price: " + newPrice))
+                    .orElse(ResponseEntity.notFound().build());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }
