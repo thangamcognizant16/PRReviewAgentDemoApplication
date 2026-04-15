@@ -54,4 +54,16 @@ public class ProductService {
     public List<Product> searchProducts(String name) {
         return productRepository.findByNameContainingIgnoreCase(name);
     }
+
+    public Optional<Double> applyDiscount(Long id, double discountPercent) {
+        if (discountPercent < 0 || discountPercent > 100) {
+            throw new IllegalArgumentException("Discount must be between 0 and 100");
+        }
+        return productRepository.findById(id).map(product -> {
+            double discountedPrice = product.getPrice() * (1 - discountPercent / 100);
+            product.setPrice(Math.round(discountedPrice * 100.0) / 100.0);
+            productRepository.save(product);
+            return product.getPrice();
+        });
+    }
 }
